@@ -1,212 +1,352 @@
-# Retail Sales Analysis SQL Project
+# 🛒 Retail Sales Analysis (SQL Server)
 
-## Project Overview
+## 📌 Project Overview
 
-**Project Title**: Retail Sales Analysis  
-**Level**: Beginner  
-**Database**: `p1_retail_db`
+This project focuses on analyzing retail sales data using **SQL Server**. The objective is to clean the dataset, explore key metrics, and solve real-world business questions using SQL queries. The project demonstrates strong fundamentals in **database creation, data cleaning, data exploration, and analytical querying**.
 
-This project is designed to demonstrate SQL skills and techniques typically used by data analysts to explore, clean, and analyze retail sales data. The project involves setting up a retail sales database, performing exploratory data analysis (EDA), and answering specific business questions through SQL queries. This project is ideal for those who are starting their journey in data analysis and want to build a solid foundation in SQL.
+This project is ideal for showcasing SQL skills for **Data Analyst / Business Analyst** roles.
 
-## Objectives
+---
 
-1. **Set up a retail sales database**: Create and populate a retail sales database with the provided sales data.
-2. **Data Cleaning**: Identify and remove any records with missing or null values.
-3. **Exploratory Data Analysis (EDA)**: Perform basic exploratory data analysis to understand the dataset.
-4. **Business Analysis**: Use SQL to answer specific business questions and derive insights from the sales data.
+## 🗄️ Database & Table Setup
 
-## Project Structure
-
-### 1. Database Setup
-
-- **Database Creation**: The project starts by creating a database named `p1_retail_db`.
-- **Table Creation**: A table named `retail_sales` is created to store the sales data. The table structure includes columns for transaction ID, sale date, sale time, customer ID, gender, age, product category, quantity sold, price per unit, cost of goods sold (COGS), and total sale amount.
+### Database Creation
 
 ```sql
 CREATE DATABASE p1_retail_db;
+USE p1_retail_db;
+```
 
+### Table Structure
+
+```sql
 CREATE TABLE retail_sales
 (
     transactions_id INT PRIMARY KEY,
-    sale_date DATE,	
+    sale_date DATE,
     sale_time TIME,
-    customer_id INT,	
+    customer_id INT,
     gender VARCHAR(10),
     age INT,
     category VARCHAR(35),
     quantity INT,
-    price_per_unit FLOAT,	
+    price_per_unit FLOAT,
     cogs FLOAT,
     total_sale FLOAT
 );
 ```
 
-### 2. Data Exploration & Cleaning
+### Description of Columns
 
-- **Record Count**: Determine the total number of records in the dataset.
-- **Customer Count**: Find out how many unique customers are in the dataset.
-- **Category Count**: Identify all unique product categories in the dataset.
-- **Null Value Check**: Check for any null values in the dataset and delete records with missing data.
+| Column Name     | Description                    |
+| --------------- | ------------------------------ |
+| transactions_id | Unique ID for each transaction |
+| sale_date       | Date of sale                   |
+| sale_time       | Time of sale                   |
+| customer_id     | Unique customer identifier     |
+| gender          | Gender of the customer         |
+| age             | Age of the customer            |
+| category        | Product category               |
+| quantity        | Number of units sold           |
+| price_per_unit  | Price per unit                 |
+| cogs            | Cost of goods sold             |
+| total_sale      | Total sales value              |
+
+---
+
+## 🧹 Data Cleaning
+
+### Identifying NULL Values
+
+Checked for missing values across critical columns such as:
+
+* transaction ID
+* sale date & time
+* gender & category
+* quantity, COGS, and total sales
 
 ```sql
-SELECT COUNT(*) FROM retail_sales;
-SELECT COUNT(DISTINCT customer_id) FROM retail_sales;
-SELECT DISTINCT category FROM retail_sales;
-
-SELECT * FROM retail_sales
-WHERE 
-    sale_date IS NULL OR sale_time IS NULL OR customer_id IS NULL OR 
-    gender IS NULL OR age IS NULL OR category IS NULL OR 
-    quantity IS NULL OR price_per_unit IS NULL OR cogs IS NULL;
-
-DELETE FROM retail_sales
-WHERE 
-    sale_date IS NULL OR sale_time IS NULL OR customer_id IS NULL OR 
-    gender IS NULL OR age IS NULL OR category IS NULL OR 
-    quantity IS NULL OR price_per_unit IS NULL OR cogs IS NULL;
+SELECT *
+FROM retail_sales
+WHERE
+    transactions_id IS NULL
+    OR sale_date IS NULL
+    OR sale_time IS NULL
+    OR gender IS NULL
+    OR category IS NULL
+    OR quantity IS NULL
+    OR cogs IS NULL
+    OR total_sale IS NULL;
 ```
 
-### 3. Data Analysis & Findings
+### Handling Missing Data
 
-The following SQL queries were developed to answer specific business questions:
+* Found **3 records with NULL values**
+* Removed those records to maintain data quality
 
-1. **Write a SQL query to retrieve all columns for sales made on '2022-11-05**:
+```sql
+DELETE FROM retail_sales
+WHERE
+    transactions_id IS NULL
+    OR sale_date IS NULL
+    OR sale_time IS NULL
+    OR gender IS NULL
+    OR category IS NULL
+    OR quantity IS NULL
+    OR cogs IS NULL
+    OR total_sale IS NULL;
+```
+
+---
+
+## 🔍 Data Exploration
+
+Key exploratory questions answered:
+
+* **Total number of sales transactions**
+
+```sql
+SELECT COUNT(*) AS total_sales
+FROM retail_sales;
+```
+* **Total number of unique customers**
+
+```sql
+SELECT COUNT(DISTINCT customer_id) AS no_of_customers
+FROM retail_sales;
+```
+* **Number of distinct product categories**
+
+```sql
+SELECT COUNT(DISTINCT category) AS categories
+FROM retail_sales;
+```
+* **List of available product categories**
+
+```sql
+SELECT DISTINCT category
+FROM retail_sales;
+```
+
+
+---
+
+## 📊 Data Analysis & Business Questions
+
+### 1️⃣ Sales on a Specific Date
+
+Retrieved all transactions made on **2022-11-05**.
+
 ```sql
 SELECT *
 FROM retail_sales
 WHERE sale_date = '2022-11-05';
 ```
 
-2. **Write a SQL query to retrieve all transactions where the category is 'Clothing' and the quantity sold is more than 4 in the month of Nov-2022**:
+### 2️⃣ High-Volume Clothing Sales
+
+Filtered **Clothing category** transactions with:
+
+* Quantity ≥ 4
+* Sales during **November 2022**
+
 ```sql
-SELECT 
-  *
+SELECT *
 FROM retail_sales
-WHERE 
-    category = 'Clothing'
-    AND 
-    TO_CHAR(sale_date, 'YYYY-MM') = '2022-11'
-    AND
-    quantity >= 4
+WHERE category = 'Clothing'
+    AND quantity >= 4
+    AND sale_date BETWEEN '2022-11-01' AND '2022-11-30';
 ```
 
-3. **Write a SQL query to calculate the total sales (total_sale) for each category.**:
+### 3️⃣ Category-wise Performance
+
+Calculated:
+
+* Total sales per category
+* Total number of orders per category
+
 ```sql
 SELECT 
     category,
-    SUM(total_sale) as net_sale,
-    COUNT(*) as total_orders
+    SUM(total_sale) AS total_sales,
+    COUNT(*) AS total_orders
 FROM retail_sales
-GROUP BY 1
+GROUP BY category;
 ```
 
-4. **Write a SQL query to find the average age of customers who purchased items from the 'Beauty' category.**:
+### 4️⃣ Customer Demographics
+
+Found the **average age** of customers purchasing from the **Beauty** category.
+
 ```sql
-SELECT
-    ROUND(AVG(age), 2) as avg_age
+SELECT 
+    ROUND(AVG(age), 2) AS avg_age
 FROM retail_sales
-WHERE category = 'Beauty'
+WHERE category = 'Beauty';
 ```
 
-5. **Write a SQL query to find all transactions where the total_sale is greater than 1000.**:
+### 5️⃣ High-Value Transactions
+
+Identified transactions where **total sales exceeded 1000**.
+
 ```sql
-SELECT * FROM retail_sales
-WHERE total_sale > 1000
+SELECT *
+FROM retail_sales
+WHERE total_sale > 1000;
 ```
 
-6. **Write a SQL query to find the total number of transactions (transaction_id) made by each gender in each category.**:
+### 6️⃣ Gender-Based Insights
+
+Analyzed the number of transactions:
+
+* By **gender**
+* Across **each category**
+
 ```sql
 SELECT 
     category,
     gender,
-    COUNT(*) as total_trans
+    COUNT(transactions_id) AS num_transactions
 FROM retail_sales
-GROUP 
-    BY 
-    category,
-    gender
-ORDER BY 1
+GROUP BY category, gender;
 ```
 
-7. **Write a SQL query to calculate the average sale for each month. Find out best selling month in each year**:
+### 7️⃣ Best Performing Month (Year-wise)
+
+* Calculated average monthly sales
+* Identified the **best-selling month for each year** using `RANK()` window function
+
 ```sql
 SELECT 
-       year,
-       month,
-    avg_sale
-FROM 
-(    
-SELECT 
-    EXTRACT(YEAR FROM sale_date) as year,
-    EXTRACT(MONTH FROM sale_date) as month,
-    AVG(total_sale) as avg_sale,
-    RANK() OVER(PARTITION BY EXTRACT(YEAR FROM sale_date) ORDER BY AVG(total_sale) DESC) as rank
-FROM retail_sales
-GROUP BY 1, 2
-) as t1
-WHERE rank = 1
+	years,
+	months,
+	avg_sale
+FROM (
+	SELECT 
+		YEAR(sale_date) AS years, 
+		MONTH(sale_date) AS months, 
+		ROUND(AVG(total_sale), 2) AS avg_sale,
+		RANK() OVER(PARTITION BY YEAR(sale_date) ORDER BY ROUND(AVG(total_sale), 2) DESC) AS rnk
+	FROM retail_sales 
+	GROUP BY 
+		YEAR(sale_date), 
+		MONTH(sale_date)
+) AS t1
+WHERE rnk = 1;
 ```
 
-8. **Write a SQL query to find the top 5 customers based on the highest total sales **:
+### 8️⃣ Top Customers
+
+Identified the **Top 5 customers** based on highest total sales.
+
+```sql
+SELECT TOP 5 
+	customer_id, 
+	SUM(total_sale) as total_sales
+FROM retail_sales
+GROUP BY customer_id
+ORDER BY 
+	SUM(total_sale) DESC;
+```
+
+### 9️⃣ Customer Reach per Category
+
+Calculated the number of **unique customers** purchasing from each category.
+
 ```sql
 SELECT 
-    customer_id,
-    SUM(total_sale) as total_sales
+	category, 
+	COUNT(DISTINCT(customer_id)) AS num_cust
 FROM retail_sales
-GROUP BY 1
-ORDER BY 2 DESC
-LIMIT 5
+GROUP BY category;
 ```
 
-9. **Write a SQL query to find the number of unique customers who purchased items from each category.**:
+### 🔟 Sales by Time of Day (Shift Analysis)
+
+Classified sales into:
+
+* **Morning** (Before 12 PM)
+* **Afternoon** (12 PM – 5 PM)
+* **Evening** (After 5 PM)
+
+Implemented using:
+
+* Subqueries
+
 ```sql
-SELECT 
-    category,    
-    COUNT(DISTINCT customer_id) as cnt_unique_cs
-FROM retail_sales
-GROUP BY category
+SELECT shifts, COUNT(transactions_id) AS tot_orders
+FROM (
+	SELECT *,
+		CASE
+			WHEN DATEPART(HOUR, sale_time) < 12 THEN 'Morning'
+			WHEN DATEPART(HOUR, sale_time) BETWEEN 12 AND 17 THEN 'Afternoon'
+			ELSE 'Evening'
+		END AS shifts
+	FROM retail_sales
+) AS Tab 
+GROUP BY shifts;
 ```
 
-10. **Write a SQL query to create each shift and number of orders (Example Morning <12, Afternoon Between 12 & 17, Evening >17)**:
+* Common Table Expressions (CTEs)
+
 ```sql
 WITH hourly_sale
 AS
 (
-SELECT *,
-    CASE
-        WHEN EXTRACT(HOUR FROM sale_time) < 12 THEN 'Morning'
-        WHEN EXTRACT(HOUR FROM sale_time) BETWEEN 12 AND 17 THEN 'Afternoon'
-        ELSE 'Evening'
-    END as shift
-FROM retail_sales
-)
+	SELECT *,  
+		CASE
+			WHEN DATEPART(HOUR, sale_time) < 12 THEN 'Morning'
+			WHEN DATEPART(HOUR, sale_time) BETWEEN 12 AND 17 THEN 'Afternoon'
+			ELSE 'Evening'
+		END AS shifts
+	FROM retail_sales
+) 
 SELECT 
-    shift,
-    COUNT(*) as total_orders    
+	shifts,
+	COUNT(transactions_id) AS tot_orders 
 FROM hourly_sale
-GROUP BY shift
+GROUP BY shifts;
 ```
 
-## Findings
+---
 
-- **Customer Demographics**: The dataset includes customers from various age groups, with sales distributed across different categories such as Clothing and Beauty.
-- **High-Value Transactions**: Several transactions had a total sale amount greater than 1000, indicating premium purchases.
-- **Sales Trends**: Monthly analysis shows variations in sales, helping identify peak seasons.
-- **Customer Insights**: The analysis identifies the top-spending customers and the most popular product categories.
+## 🛠️ SQL Concepts Used
 
-## Reports
+* Database & table creation
+* Data cleaning using `DELETE`
+* Aggregate functions (`SUM`, `AVG`, `COUNT`)
+* Filtering (`WHERE`, `BETWEEN`)
+* Grouping & sorting
+* Window functions (`RANK()`)
+* Date & time functions
+* CASE statements
+* Subqueries & CTEs
 
-- **Sales Summary**: A detailed report summarizing total sales, customer demographics, and category performance.
-- **Trend Analysis**: Insights into sales trends across different months and shifts.
-- **Customer Insights**: Reports on top customers and unique customer counts per category.
+---
 
-## Conclusion
+## 📈 Key Insights
 
-This project serves as a comprehensive introduction to SQL for data analysts, covering database setup, data cleaning, exploratory data analysis, and business-driven SQL queries. The findings from this project can help drive business decisions by understanding sales patterns, customer behavior, and product performance.
+* Clear sales trends by **category, time, and customer demographics**
+* Identification of **top customers and high-value transactions**
+* Understanding **peak sales shifts** during the day
+* Strong foundation for building dashboards in **Power BI / Tableau**
 
-## How to Use
+---
 
-1. **Clone the Repository**: Clone this project repository from GitHub.
-2. **Set Up the Database**: Run the SQL scripts provided in the `database_setup.sql` file to create and populate the database.
-3. **Run the Queries**: Use the SQL queries provided in the `analysis_queries.sql` file to perform your analysis.
-4. **Explore and Modify**: Feel free to modify the queries to explore different aspects of the dataset or answer additional business questions.
+## 🚀 Future Enhancements
+
+* Create views for recurring analysis
+* Add indexes for performance optimization
+* Integrate with Power BI for visualization
+* Perform profitability analysis using COGS
+
+---
+
+## 👩‍💻 Author
+
+**Trisa Paul**
+MBA | Business Analytics & Data Analysis Enthusiast
+
+---
+
+⭐ *If you find this project useful, feel free to star the repository!*
